@@ -1,100 +1,122 @@
-# Cropper @CoffeeCode
+# Cropper by Renato Montanari
 
-[![Maintainer](http://img.shields.io/badge/maintainer-@robsonvleite-blue.svg?style=flat-square)](https://twitter.com/robsonvleite)
-[![Source Code](http://img.shields.io/badge/source-coffeecode/cropper-blue.svg?style=flat-square)](https://github.com/robsonvleite/cropper)
-[![PHP from Packagist](https://img.shields.io/packagist/php-v/coffeecode/cropper.svg?style=flat-square)](https://packagist.org/packages/coffeecode/cropper)
-[![Latest Version](https://img.shields.io/github/release/robsonvleite/cropper.svg?style=flat-square)](https://github.com/robsonvleite/cropper/releases)
+[![Maintainer](https://img.shields.io/badge/maintainer-@renatomontanari-blue.svg?style=flat-square)](https://informaticalivre.com.br)
+[![Source Code](https://img.shields.io/badge/source-renatomontanari/cropper-blue.svg)](https://github.com/renatomontanari/cropper)
+[![PHP from Packagist](https://img.shields.io/packagist/php-v/renatomontanari/cropper.svg?style=flat-square)](https://packagist.org/packages/renatomontanari/cropper)
+[![Latest Version](https://img.shields.io/github/release/renatomontanari/cropper.svg?style=flat-square)](https://github.com/renatomontanari/cropper/releases)
 [![Software License](https://img.shields.io/badge/license-MIT-brightgreen.svg?style=flat-square)](LICENSE)
-[![Quality Score](https://img.shields.io/scrutinizer/g/robsonvleite/cropper.svg?style=flat-square)](https://scrutinizer-ci.com/g/robsonvleite/cropper)
-[![Total Downloads](https://img.shields.io/packagist/dt/coffeecode/cropper.svg?style=flat-square)](https://packagist.org/packages/coffeecode/cropper)
+[![Total Downloads](https://img.shields.io/packagist/dt/renatomontanari/cropper.svg?style=flat-square)](https://packagist.org/packages/renatomontanari/cropper)
 
-###### Cropper is a component that simplifies the creation of JPG and PNG image thumbnails with a cache engine. Cropper CC creates your image for each part required in the application with zero complexity.
+###### Smart Cropper is a modern PHP image cropping and thumbnail generation library with built-in caching and WebP support.
 
-Cropper é um componente que simplifica a criação de miniaturas de imagens JPG e PNG com um motor de cache. O Cropper CC cria versões de suas imagens para cada dimensão necessária na aplicação com zero de complexidade.
+Cropper é um componente que simplifica a criação de miniaturas de imagens JPG, PNG e WebP com um motor de cache inteligente. O Cropper cria versões de suas imagens para cada dimensão necessária na aplicação com zero de complexidade.
 
-#### Webp Thumbnails:
-
-Published in version 1.3.* by default how thumbnails are converted to webP.
-
-Adicionado na versão 1.3.* por padrão as miniaturas são convertidas para webP.
-
-## About CoffeeCode
-
-###### CoffeeCode is a set of small and optimized PHP components for common tasks. Held by Robson V. Leite and the UpInside team. With them you perform routine tasks with fewer lines, writing less and doing much more.
-
-CoffeeCode é um conjunto de pequenos e otimizados componentes PHP para tarefas comuns. Mantido por Robson V. Leite e a equipe UpInside. Com eles você executa tarefas rotineiras com poucas linhas, escrevendo menos e fazendo muito mais.
+---
 
 ### Highlights
 
 - Simple Thumbnail Creator (Simples criador de miniaturas)
 - Cache optimization per dimension (Otimização em cache por dimensão)
-- Media Control by Filename (Contrôle de mídias por nome do arquivo)
+- WebP output by default (Saída em WebP por padrão)
+- Media Control by Filename (Controle de mídias por nome do arquivo)
 - Cache cleanup by filename and total (Limpeza de cache por nome de arquivo e total)
 - Composer ready and PSR-2 compliant (Pronto para o composer e compatível com PSR-2)
 
-## Installation
+---
 
-Cropper is available via Composer:
+## Requisitos
 
+- PHP >= 8.0
+- Extensão GD habilitada
+- Composer
+
+---
+
+## Instalação
+
+Cropper está disponível via Composer:
 ```bash
-"coffeecode/cropper": "2.0.*"
+composer require renatomontanari/cropper
 ```
 
-or run
-
-```bash
-composer require coffeecode/cropper
+Ou adicione manualmente no `composer.json`:
+```json
+"require": {
+    "renatomontanari/cropper": "2.0.*"
+}
 ```
 
-## Documentation
+---
 
-###### They are just two methods to do all the work. You just need to call ***make*** to create or use thumbnails of any size, or ***flush*** to free the cache of a file or the entire folder. CoffeeCode Cropper works like this:
+## Documentação
 
-São apenas dois métodos para fazer todo o trabalho. Você só precisa chamar o ***make*** para criar ou usar miniaturas de qualquer tamanho, ou o ***flush*** para liberar o cache de um arquivo ou da pasta toda. CoffeeCode Cropper funciona assim:
+São apenas dois métodos para fazer todo o trabalho. Você só precisa chamar o **`make`** para criar ou usar miniaturas de qualquer tamanho, ou o **`flush`** para liberar o cache de um arquivo ou da pasta toda.
 
-#### Create thumbnails
-
+#### Criar miniaturas
 ```php
 <?php
 
-$c = new \CoffeeCode\Cropper\Cropper("patch/to/cache");
+use Renato\Cropper\Cropper;
 
-echo "<img src='{$c->make("images/image.jpg", 500)}' alt='Happy Coffee' title='Happy Coffee'>";
-echo "<img src='{$c->make("images/image.jpg", 500, 300)}' alt='Happy Coffee' title='Happy Coffee'>";
+$c = new Cropper("path/to/cache");
+
+// Somente largura (altura proporcional)
+echo "<img src='{$c->make("images/image.jpg", 500)}' alt='Imagem'>";
+
+// Largura e altura definidas
+echo "<img src='{$c->make("images/image.jpg", 500, 300)}' alt='Imagem'>";
 ```
 
-#### Clear cache
-
+#### Limpar cache
 ```php
 <?php
 
-$c = new \CoffeeCode\Cropper\Cropper("patch/to/cache");
+use Renato\Cropper\Cropper;
 
-//flush by filename
+$c = new Cropper("path/to/cache");
+
+// Limpar cache de um arquivo específico
 $c->flush("images/image.jpg");
 
-//flush cache folder
+// Limpar todo o cache
 $c->flush();
 ```
 
-## Contributing
+#### Uso com Laravel
+```php
+// No AppServiceProvider ou diretamente no controller
+$cropper = new \Renato\Cropper\Cropper(storage_path('app/public/cache'));
 
-Please see [CONTRIBUTING](https://github.com/robsonvleite/cropper/blob/master/CONTRIBUTING.md) for details.
+$url = $cropper->make('images/image.jpg', 800, 600);
+```
 
-## Support
+---
 
-###### Security: If you discover any security related issues, please email cursos@upinside.com.br instead of using the issue tracker.
+## WebP
 
-Se você descobrir algum problema relacionado à segurança, envie um e-mail para cursos@upinside.com.br em vez de usar o rastreador de problemas.
+A partir da versão `2.0.*` todas as miniaturas são geradas automaticamente em formato **WebP**, garantindo melhor performance e menor tamanho de arquivo sem perda de qualidade visível.
 
-Thank you
+---
 
-## Credits
+## Contribuindo
 
-- [Robson V. Leite](https://github.com/robsonvleite) (Developer)
-- [UpInside Treinamentos](https://github.com/upinside) (Team)
-- [All Contributors](https://github.com/robsonvleite/cropper/contributors) (This Rock)
+Por favor, veja [CONTRIBUTING](CONTRIBUTING.md) para mais detalhes.
 
-## License
+---
 
-The MIT License (MIT). Please see [License File](https://github.com/robsonvleite/cropper/blob/master/LICENSE) for more information.
+## Segurança
+
+Se você descobrir algum problema relacionado à segurança, envie um e-mail para **suporte@informaticalivre.com.br** em vez de usar o rastreador de problemas.
+
+---
+
+## Créditos
+
+- [Robson V. Leite](https://github.com/robsonvleite) (Desenvolvedor original)
+- [Renato Montanari](https://informaticalivre.com.br) (Mantenedor atual)
+
+---
+
+## Licença
+
+The MIT License (MIT). Veja [License File](LICENSE) para mais informações.
