@@ -1,6 +1,6 @@
 <?php
 
-namespace CoffeeCode\Cropper;
+namespace Renato\Cropper;
 
 use Exception;
 use WebPConvert\Convert\Exceptions\ConversionFailedException;

@@ -1,6 +1,6 @@
 <?php 
 
-use CoffeeCode\Cropper\Cropper;
+use Renato\Cropper\Cropper;
 use PHPUnit\Framework\TestCase;
 
 class CropperTest extends TestCase
