@@ -1,5 +1,7 @@
 <?php 
 
+namespace Renato\Cropper\Tests;
+
 use Renato\Cropper\Cropper;
 use PHPUnit\Framework\TestCase;
 
@@ -85,13 +87,13 @@ class CropperTest extends TestCase
     public function testImageNotFound(): void
     {
         $result = $this->cropper->make("{$this->imagesPath}/naoexiste.webp", 200);
-        $this->assertEquals('Image not found', $result);
+        $this->assertNull($result);
     }
 
     public function testInvalidMimeType(): void
     {
         $result = $this->cropper->make("{$this->imagesPath}/image.gif", 200);
-        $this->assertEquals('Not a valid JPG, PNG or WebP image', $result);
+        $this->assertNull($result);
     }
 
     public function testFlushSpecificImage(): void

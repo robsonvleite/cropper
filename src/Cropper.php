@@ -4,175 +4,163 @@ namespace Renato\Cropper;
 
 use Exception;
 use WebPConvert\Convert\Exceptions\ConversionFailedException;
-use WebPConvert\WebPConvert;
 
 /**
- * Class CoffeeCode Cropper
+ * Class Cropper
  *
- * @author Robson V. Leite <https://github.com/robsonvleite>
- * @package CoffeeCode\Cropper
+ * @author Renato Montanari <https://informaticalivre.com.br>
+ * @author Robson V. Leite <https://github.com/robsonvleite> (original)
+ * @package Renato\Cropper
  */
 class Cropper
 {
-    /** @var string */
-    private string $cachePath;
-
-    /** @var string */
     private string $imagePath;
-
-    /** @var string */
     private string $imageName;
-
-    /** @var string */
     private string $imageMime;
 
-    /** @var int */
-    private int $quality;
-
-    /** @var int */
-    private int $compressor;
-
-    /**@var bool */
-    private bool $webP;
-
-    /**
-     * Allow jpg, png and webp to thumb and cache generate
-     * @var array allowed media types
-     */
-    private static array $allowedExt = ['image/jpeg', 'image/png', 'image/webp'];
-
-    /** @var ConversionFailedException */
-    public ConversionFailedException $exception;
+    private static array $allowedExt = [
+        'image/jpeg',
+        'image/png',
+        'image/webp',
+    ];
 
     /**
      * Cropper constructor.
-     * compressor must be 1-9
-     * quality must be 1-100
      *
-     * @param string $cachePath
-     * @param int $quality
-     * @param int $compressor
-     * @param bool $webP
+     * @param string $cachePath  Path to cache folder
+     * @param int    $quality    Image quality 1-100 (default 75)
+     * @param int    $compressor PNG compressor 1-9 (default 5)
+     * @param bool   $webP       Convert output to WebP (default false)
+     *
      * @throws Exception
      */
-    public function __construct(string $cachePath, int $quality = 75, int $compressor = 5, bool $webP = false)
-    {
-        $this->cachePath = $cachePath;
-        $this->quality = $quality;
-        $this->compressor = $compressor;
-        $this->webP = $webP;
-
-        if (!file_exists($this->cachePath) || !is_dir($this->cachePath)) {
-            if (!mkdir($this->cachePath, 0755, true)) {
-                throw new Exception("Could not create cache folder");
-            }
+    public function __construct(
+        private readonly string $cachePath,  // 👈 PHP 8.x constructor promotion
+        private readonly int $quality = 75,
+        private readonly int $compressor = 5,
+        private readonly bool $webP = false
+    ) {
+        if (!is_dir($this->cachePath) && !mkdir($this->cachePath, 0755, true)) {
+            throw new Exception("Could not create cache folder: {$this->cachePath}");
         }
     }
 
     /**
-     * Make an thumb image
+     * Make a thumbnail image
      *
-     * @param string $imagePath
-     * @param int $width
+     * @param string   $imagePath
+     * @param int      $width
      * @param int|null $height
-     * @return null|string
+     * @return string|null
      */
     public function make(string $imagePath, int $width, ?int $height = null): ?string
     {
         if (!file_exists($imagePath)) {
-            return "Image not found";
+            return null;
+        }
+
+        $mime = mime_content_type($imagePath);
+
+        if (!in_array($mime, self::$allowedExt, true)) {
+            return null;
         }
 
         $this->imagePath = $imagePath;
-        $this->imageName = $this->name($this->imagePath, $width, $height);
-        $this->imageMime = mime_content_type($this->imagePath);
-
-        if (!in_array($this->imageMime, self::$allowedExt)) {
-            return "Not a valid JPG, PNG or WebP image";
-        }
+        $this->imageMime = $mime;
+        $this->imageName = $this->name($imagePath, $width, $height);
 
         return $this->image($width, $height);
     }
 
     /**
-     * @param int $width
-     * @param int|null $height
-     * @return string|null
+     * Check cache or generate thumbnail
      */
     private function image(int $width, ?int $height = null): ?string
     {
-        $imageWebP = "{$this->cachePath}/{$this->imageName}.webp";
-        $imageExt = "{$this->cachePath}/{$this->imageName}." . pathinfo($this->imagePath)['extension'];
+        $webpPath = "{$this->cachePath}/{$this->imageName}.webp";
+        $ext      = pathinfo($this->imagePath, PATHINFO_EXTENSION);
+        $extPath  = "{$this->cachePath}/{$this->imageName}.{$ext}";
 
-        if ($this->webP && file_exists($imageWebP) && is_file($imageWebP)) {
-            return $imageWebP;
+        if ($this->webP && is_file($webpPath)) {
+            return $webpPath;
         }
 
-        if (file_exists($imageExt) && is_file($imageExt)) {
-            return $imageExt;
+        if (is_file($extPath)) {
+            return $extPath;
         }
 
         return $this->imageCache($width, $height);
     }
 
     /**
-     * @param string $name
-     * @param int|null $width
-     * @param int|null $height
-     * @return string
+     * Generate thumbnail name based on filename, size and hash
      */
     protected function name(string $name, ?int $width = null, ?int $height = null): string
     {
-        $filterName = mb_convert_encoding(htmlspecialchars(mb_strtolower(pathinfo($name)["filename"])), 'ISO-8859-1', 'UTF-8');
-        $formats = mb_convert_encoding('ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜüÝÞßàáâãäåæçèéêëìíîïðñòóôõöøùúûýýþÿRr"!@#$%&*()_-+={[}]/?;:.,\\\'<>°ºª', 'ISO-8859-1', 'UTF-8');
-        $replace = 'aaaaaaaceeeeiiiidnoooooouuuuuybsaaaaaaaceeeeiiiidnoooooouuuyybyrr                                 ';
-        $trimName = trim(strtr($filterName, $formats, $replace));
-        $name = str_replace(["-----", "----", "---", "--"], "-", str_replace(" ", "-", $trimName));
+        $filename   = pathinfo($name, PATHINFO_FILENAME);
+        $filtered   = mb_strtolower($filename);
+        $filtered   = mb_convert_encoding(htmlspecialchars($filtered), 'ISO-8859-1', 'UTF-8');
 
-        $hash = $this->hash($this->imagePath);
-        $widthName = ($width ? "-{$width}" : "");
-        $heightName = ($height ? "x{$height}" : "");
+        $formats = mb_convert_encoding(
+            'ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜüÝÞßàáâãäåæçèéêëìíîïðñòóôõöøùúûýýþÿRr"!@#$%&*()_-+={[}]/?;:.,\\\'<>°ºª',
+            'ISO-8859-1',
+            'UTF-8'
+        );
+        $replace  = 'aaaaaaaceeeeiiiidnoooooouuuuuybsaaaaaaaceeeeiiiidnoooooouuuyybyrr                                 ';
 
-        return "{$name}{$widthName}{$heightName}-{$hash}";
+        $slug = trim(strtr($filtered, $formats, $replace));
+        $slug = str_replace(' ', '-', $slug);
+        $slug = preg_replace('/-{2,}/', '-', $slug);
+
+        $hash       = $this->hash($this->imagePath);
+        $widthPart  = $width  ? "-{$width}"  : '';
+        $heightPart = $height ? "x{$height}" : '';
+
+        return "{$slug}{$widthPart}{$heightPart}-{$hash}";
     }
 
     /**
-     * @param string $path
-     * @return string
+     * Generate hash from image filename
      */
     protected function hash(string $path): string
     {
-        return hash("crc32", pathinfo($path)['basename']);
+        return hash('crc32', pathinfo($path, PATHINFO_BASENAME));
     }
 
     /**
-     * Clear cache
+     * Flush cache for a specific image or entire cache folder
      *
      * @param string|null $imagePath
-     * @example $t->flush("images/image.jpg"); clear image name and variations size
-     * @example $t->flush(); clear all image cache folder
      */
     public function flush(?string $imagePath = null): void
     {
-        foreach (scandir($this->cachePath) as $file) {
-            $file = "{$this->cachePath}/{$file}";
-            if ($imagePath && strpos($file, $this->hash($imagePath))) {
-                $this->imageDestroy($file);
-            } elseif (!$imagePath) {
-                $this->imageDestroy($file);
+        $files = scandir($this->cachePath);
+
+        if (!$files) {
+            return;
+        }
+
+        foreach ($files as $file) {
+            $filePath = "{$this->cachePath}/{$file}";
+
+            if ($imagePath) {
+                if (str_contains($file, $this->hash($imagePath))) {
+                    $this->imageDestroy($filePath);
+                }
+            } else {
+                $this->imageDestroy($filePath);
             }
         }
     }
 
     /**
-     * @param int $width
-     * @param int|null $height
-     * @return null|string
+     * Generate and cache the thumbnail
      */
     private function imageCache(int $width, ?int $height = null): ?string
     {
-        list($src_w, $src_h) = getimagesize($this->imagePath);
-        $height = ($height ?? ($width * $src_h) / $src_w);
+        [$src_w, $src_h] = getimagesize($this->imagePath);
+
+        $height = (int) ($height ?? ($width * $src_h) / $src_w);
 
         $src_x = 0;
         $src_y = 0;
@@ -181,52 +169,33 @@ class Cropper
         $cmp_y = $src_h / $height;
 
         if ($cmp_x > $cmp_y) {
-            $src_x = round(($src_w - ($src_w / $cmp_x * $cmp_y)) / 2);
-            $src_w = round($src_w / $cmp_x * $cmp_y);
+            $src_x = (int) round(($src_w - ($src_w / $cmp_x * $cmp_y)) / 2);
+            $src_w = (int) round($src_w / $cmp_x * $cmp_y);
         } elseif ($cmp_y > $cmp_x) {
-            $src_y = round(($src_h - ($src_h / $cmp_y * $cmp_x)) / 2);
-            $src_h = round($src_h / $cmp_y * $cmp_x);
+            $src_y = (int) round(($src_h - ($src_h / $cmp_y * $cmp_x)) / 2);
+            $src_h = (int) round($src_h / $cmp_y * $cmp_x);
         }
 
-        $height = (int)$height;
-        $src_x  = (int)$src_x;
-        $src_y  = (int)$src_y;
-        $src_w  = (int)$src_w;
-        $src_h  = (int)$src_h;
-
-        if ($this->imageMime == "image/jpeg") {
-            return $this->fromJpg($width, $height, $src_x, $src_y, $src_w, $src_h);
-        }
-
-        if ($this->imageMime == "image/png") {
-            return $this->fromPng($width, $height, $src_x, $src_y, $src_w, $src_h);
-        }
-
-        if ($this->imageMime == "image/webp") {
-            return $this->fromWebP($width, $height, $src_x, $src_y, $src_w, $src_h);
-        }
-
-        return null;
+        return match ($this->imageMime) {
+            'image/jpeg' => $this->fromJpg($width, $height, $src_x, $src_y, $src_w, $src_h),
+            'image/png'  => $this->fromPng($width, $height, $src_x, $src_y, $src_w, $src_h),
+            'image/webp' => $this->fromWebP($width, $height, $src_x, $src_y, $src_w, $src_h),
+            default      => null,
+        };
     }
 
     /**
-     * @param string $imagePatch
+     * Delete a file safely
      */
-    private function imageDestroy(string $imagePatch): void
+    private function imageDestroy(string $path): void
     {
-        if (file_exists($imagePatch) && is_file($imagePatch)) {
-            unlink($imagePatch);
+        if (is_file($path)) {
+            unlink($path);
         }
     }
 
     /**
-     * @param int $width
-     * @param int $height
-     * @param int $src_x
-     * @param int $src_y
-     * @param int $src_w
-     * @param int $src_h
-     * @return string
+     * Generate thumbnail from JPEG
      */
     private function fromJpg(int $width, int $height, int $src_x, int $src_y, int $src_w, int $src_h): string
     {
@@ -234,26 +203,15 @@ class Cropper
         $source = imagecreatefromjpeg($this->imagePath);
 
         imagecopyresampled($thumb, $source, 0, 0, $src_x, $src_y, $width, $height, $src_w, $src_h);
-        imagejpeg($thumb, "{$this->cachePath}/{$this->imageName}.jpg", $this->quality);
 
-        imagedestroy($thumb);
-        imagedestroy($source);
+        $path = "{$this->cachePath}/{$this->imageName}.jpg";
+        imagejpeg($thumb, $path, $this->quality);
 
-        if ($this->webP) {
-            return $this->toWebP("{$this->cachePath}/{$this->imageName}.jpg");
-        }
-
-        return "{$this->cachePath}/{$this->imageName}.jpg";
+        return $this->webP ? $this->toWebP($path) : $path;
     }
 
     /**
-     * @param int $width
-     * @param int $height
-     * @param int $src_x
-     * @param int $src_y
-     * @param int $src_w
-     * @param int $src_h
-     * @return string
+     * Generate thumbnail from PNG
      */
     private function fromPng(int $width, int $height, int $src_x, int $src_y, int $src_w, int $src_h): string
     {
@@ -263,26 +221,15 @@ class Cropper
         imagealphablending($thumb, false);
         imagesavealpha($thumb, true);
         imagecopyresampled($thumb, $source, 0, 0, $src_x, $src_y, $width, $height, $src_w, $src_h);
-        imagepng($thumb, "{$this->cachePath}/{$this->imageName}.png", $this->compressor);
 
-        imagedestroy($thumb);
-        imagedestroy($source);
+        $path = "{$this->cachePath}/{$this->imageName}.png";
+        imagepng($thumb, $path, $this->compressor);
 
-        if ($this->webP) {
-            return $this->toWebP("{$this->cachePath}/{$this->imageName}.png");
-        }
-
-        return "{$this->cachePath}/{$this->imageName}.png";
+        return $this->webP ? $this->toWebP($path) : $path;
     }
 
-    /** 
-     * @param int $width
-     * @param int $height
-     * @param int $src_x
-     * @param int $src_y
-     * @param int $src_w
-     * @param int $src_h
-     * @return string
+    /**
+     * Generate thumbnail from WebP
      */
     private function fromWebP(int $width, int $height, int $src_x, int $src_y, int $src_w, int $src_h): string
     {
@@ -292,33 +239,45 @@ class Cropper
         imagealphablending($thumb, false);
         imagesavealpha($thumb, true);
         imagecopyresampled($thumb, $source, 0, 0, $src_x, $src_y, $width, $height, $src_w, $src_h);
-        imagewebp($thumb, "{$this->cachePath}/{$this->imageName}.webp", $this->quality);
 
-        imagedestroy($thumb);
-        imagedestroy($source);
+        $path = "{$this->cachePath}/{$this->imageName}.webp";
+        imagewebp($thumb, $path, $this->quality);
 
-        return "{$this->cachePath}/{$this->imageName}.webp";
+        return $path;
     }
 
     /**
-     * @param string $image
-     * @param bool $unlinkImage
-     * @return string
+     * Convert image to WebP using WebPConvert
+     *
+     * @param string $image        Source image path
+     * @param bool   $unlinkImage  Delete source after conversion
+     * @return string              Path to WebP or original on failure
      */
     public function toWebP(string $image, bool $unlinkImage = true): string
     {
-        try {
-            $webPConverted = pathinfo($image)["dirname"] . "/" . pathinfo($image)["filename"] . ".webp";
-            WebPConvert::convert($image, $webPConverted, ["default-quality" => $this->quality]);
+        $webPPath = pathinfo($image, PATHINFO_DIRNAME)
+            . '/'
+            . pathinfo($image, PATHINFO_FILENAME)
+            . '.webp';
 
-            if ($unlinkImage) {
-                unlink($image);
-            }
+        $mime   = mime_content_type($image);
+        $source = match ($mime) {
+            'image/jpeg' => imagecreatefromjpeg($image),
+            'image/png'  => imagecreatefrompng($image),
+            'image/webp' => imagecreatefromwebp($image),
+            default      => null,
+        };
 
-            return $webPConverted;
-        } catch (ConversionFailedException $exception) {
-            $this->exception = $exception;
+        if (!$source) {
             return $image;
         }
+
+        imagewebp($source, $webPPath, $this->quality);
+
+        if ($unlinkImage && is_file($image)) {
+            unlink($image);
+        }
+
+        return $webPPath;
     }
 }

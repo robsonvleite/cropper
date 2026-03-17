@@ -4,168 +4,8 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e3b87310079aa2c244ad16c37c9678cf",
-    "packages": [
-        {
-            "name": "rosell-dk/image-mime-type-guesser",
-            "version": "0.3.1",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/rosell-dk/image-mime-type-guesser.git",
-                "reference": "5915934d66a7869cecc7141adf90581aad81023d"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/rosell-dk/image-mime-type-guesser/zipball/5915934d66a7869cecc7141adf90581aad81023d",
-                "reference": "5915934d66a7869cecc7141adf90581aad81023d",
-                "shasum": ""
-            },
-            "require-dev": {
-                "friendsofphp/php-cs-fixer": "^2.11",
-                "phpunit/phpunit": "^9.3",
-                "squizlabs/php_codesniffer": "3.*"
-            },
-            "type": "library",
-            "extra": {
-                "scripts-descriptions": {
-                    "ci": "Run tests before CI",
-                    "test": "Launches the preconfigured PHPUnit",
-                    "phpcs": "Checks coding styles (PSR2) of file/dir, which you must supply. To check all, supply 'src'",
-                    "cs-fix": "Fix the coding style of a PHP file or directory, which you must specify.",
-                    "phpcbf": "Fix coding styles (PSR2) of file/dir, which you must supply. To fix all, supply 'src'",
-                    "cs-fix-all": "Fix the coding style of all the source files, to comply with the PSR-2 coding standard"
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "ImageMimeTypeGuesser\\": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Bjørn Rosell",
-                    "homepage": "https://www.bitwise-it.dk/contact",
-                    "role": "Project Author"
-                }
-            ],
-            "description": "Guess mime type of images",
-            "keywords": [
-                "image",
-                "images",
-                "mime",
-                "mime type"
-            ],
-            "support": {
-                "issues": "https://github.com/rosell-dk/image-mime-type-guesser/issues",
-                "source": "https://github.com/rosell-dk/image-mime-type-guesser/tree/0.3.1"
-            },
-            "funding": [
-                {
-                    "url": "https://github.com/rosell-dk",
-                    "type": "github"
-                },
-                {
-                    "url": "https://ko-fi.com/rosell",
-                    "type": "ko_fi"
-                }
-            ],
-            "time": "2021-06-30T19:14:59+00:00"
-        },
-        {
-            "name": "rosell-dk/webp-convert",
-            "version": "2.5.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/rosell-dk/webp-convert.git",
-                "reference": "b349da7b6e04a4c269bbbbf7c279e0e433a71fd0"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/rosell-dk/webp-convert/zipball/b349da7b6e04a4c269bbbbf7c279e0e433a71fd0",
-                "reference": "b349da7b6e04a4c269bbbbf7c279e0e433a71fd0",
-                "shasum": ""
-            },
-            "require": {
-                "php": "^5.6 | ^7.0 | ^8.0",
-                "rosell-dk/image-mime-type-guesser": "^0.3"
-            },
-            "require-dev": {
-                "friendsofphp/php-cs-fixer": "^2.11",
-                "phpunit/phpunit": "^9.3",
-                "squizlabs/php_codesniffer": "3.*"
-            },
-            "suggest": {
-                "ext-gd": "to use GD extension for converting. Note: Gd must be compiled with webp support",
-                "ext-imagick": "to use Imagick extension for converting. Note: Gd must be compiled with webp support",
-                "ext-vips": "to use Vips extension for converting.",
-                "php-stan/php-stan": "Suggested for dev, in order to analyse code before committing"
-            },
-            "type": "library",
-            "extra": {
-                "scripts-descriptions": {
-                    "ci": "Run tests before CI",
-                    "test": "Launches the preconfigured PHPUnit",
-                    "phpcs": "Checks coding styles (PSR2) of file/dir, which you must supply. To check all, supply 'src'",
-                    "cs-fix": "Fix the coding style of a PHP file or directory, which you must specify.",
-                    "phpcbf": "Fix coding styles (PSR2) of file/dir, which you must supply. To fix all, supply 'src'",
-                    "cs-fix-all": "Fix the coding style of all the source files, to comply with the PSR-2 coding standard"
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "WebPConvert\\": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Bjørn Rosell",
-                    "homepage": "https://www.bitwise-it.dk/contact",
-                    "role": "Project Author"
-                },
-                {
-                    "name": "Martin Folkers",
-                    "homepage": "https://twobrain.io",
-                    "role": "Collaborator"
-                }
-            ],
-            "description": "Convert JPEG & PNG to WebP with PHP",
-            "keywords": [
-                "Webp",
-                "cwebp",
-                "gd",
-                "image conversion",
-                "images",
-                "imagick",
-                "jpg",
-                "jpg2webp",
-                "png",
-                "png2webp"
-            ],
-            "support": {
-                "issues": "https://github.com/rosell-dk/webp-convert/issues",
-                "source": "https://github.com/rosell-dk/webp-convert/tree/2.5.0"
-            },
-            "funding": [
-                {
-                    "url": "https://github.com/rosell-dk",
-                    "type": "github"
-                },
-                {
-                    "url": "https://ko-fi.com/rosell",
-                    "type": "ko_fi"
-                }
-            ],
-            "time": "2021-05-06T15:18:48+00:00"
-        }
-    ],
+    "content-hash": "3f06a065cbc096d24d312d48caa85b4d",
+    "packages": [],
     "packages-dev": [
         {
             "name": "myclabs/deep-copy",
@@ -1952,10 +1792,10 @@
     "aliases": [],
     "minimum-stability": "stable",
     "stability-flags": [],
-    "prefer-stable": false,
+    "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
-        "php": ">=8.0",
+        "php": ">=8.3",
         "ext-gd": "*",
         "ext-mbstring": "*",
         "ext-fileinfo": "*"
